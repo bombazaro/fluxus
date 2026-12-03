@@ -54,3 +54,16 @@ Como funciona: o app manda `{tarefa, texto, categorias, hoje}` com o login da pe
 confere o login, conta o uso (`registrar_uso_ia`, que filtra por `auth.uid()`, sem `service_role`),
 pede ao provedor um JSON no formato do esquema e devolve só campos conhecidos e categorias da
 lista. O texto digitado não é guardado. Trocar de provedor é mexer só em `provedor.ts`.
+
+## Evitar que o projeto pause (plano gratuito)
+
+O workflow `.github/workflows/manter-supabase-ativo.yml` chama a função `manter_ativo` uma vez por dia.
+
+1. **SQL:** rode `schema.sql` no SQL Editor (cria `manter_ativo`, a única função liberada sem login; ela só devolve a hora).
+2. **GitHub:** em Settings → Secrets and variables → Actions → **Variables**, crie `SUPABASE_URL` e
+   `SUPABASE_KEY`, com os mesmos valores de `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY`.
+   A chave é a pública; nunca use a `service_role`.
+3. **Teste:** em Actions → "Manter o Supabase ativo" → **Run workflow**. Deve ficar verde.
+
+O GitHub desliga agendamentos de repositórios públicos após 60 dias sem commits (ele avisa por
+e-mail; reative na aba Actions). O Supabase também pode mudar a regra de pausa.

@@ -1,0 +1,33 @@
+name: Manter o Supabase ativo
+
+# O plano gratuito do Supabase pausa projetos sem uso. Uma chamada por dia ao banco evita isso.
+# Atenção: em repositório público, o GitHub desliga agendamentos após 60 dias sem commits.
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Chamar o banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Chamar a função manter_ativo
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Crie as variáveis SUPABASE_URL e SUPABASE_KEY no repositório."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --max-time 30 --retry 3 --retry-delay 20 \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/manter_ativo" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}'
