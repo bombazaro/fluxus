@@ -207,3 +207,18 @@ $$;
 
 revoke all on function public.registrar_uso_ia(integer) from public, anon;
 grant execute on function public.registrar_uso_ia(integer) to authenticated;
+
+-- ---------------------------------------------------------------------------------------
+-- Sinal de atividade
+-- ---------------------------------------------------------------------------------------
+-- O plano gratuito pausa projetos parados. O workflow .github/workflows/manter-supabase-ativo.yml
+-- chama esta função uma vez por dia. Ela não lê nenhuma tabela: só devolve a hora do banco.
+create or replace function public.manter_ativo()
+returns timestamptz
+language sql
+stable
+set search_path = ''
+as $$ select now() $$;
+
+revoke all on function public.manter_ativo() from public;
+grant execute on function public.manter_ativo() to anon;
