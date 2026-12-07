@@ -24,9 +24,16 @@ export interface GradeMensalProps {
   semanas: SemanaCalendario[];
   diaSelecionado: number | null;
   onSelecionarDia: (dia: number) => void;
+  /** Células mais altas, para a janela larga. */
+  celulaAlta?: boolean;
 }
 
-export function GradeMensal({ semanas, diaSelecionado, onSelecionarDia }: GradeMensalProps) {
+export function GradeMensal({
+  semanas,
+  diaSelecionado,
+  onSelecionarDia,
+  celulaAlta,
+}: GradeMensalProps) {
   const { colors, typography, spacing, layout } = useTema();
 
   return (
@@ -53,7 +60,12 @@ export function GradeMensal({ semanas, diaSelecionado, onSelecionarDia }: GradeM
         <View key={i} style={styles.linha}>
           {semana.map((dia, j) => {
             if (!dia) {
-              return <View key={j} style={[styles.celula, { minHeight: layout.minTouchTarget }]} />;
+              return (
+                <View
+                  key={j}
+                  style={[styles.celula, { minHeight: celulaAlta ? 72 : layout.minTouchTarget }]}
+                />
+              );
             }
 
             const selecionado = dia.dia === diaSelecionado;
@@ -71,7 +83,7 @@ export function GradeMensal({ semanas, diaSelecionado, onSelecionarDia }: GradeM
                   .join(', ')}
                 accessibilityState={{ selected: selecionado }}
                 onPress={() => onSelecionarDia(dia.dia)}
-                style={[styles.celula, { minHeight: layout.minTouchTarget + 4 }]}>
+                style={[styles.celula, { minHeight: celulaAlta ? 72 : layout.minTouchTarget + 4 }]}>
                 <View
                   style={[
                     styles.numero,

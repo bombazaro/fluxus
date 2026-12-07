@@ -17,6 +17,8 @@ import { useTamanhoDaTela } from '@/src/hooks/useTamanhoDaTela';
 import { useMesStore, FiltroSituacao, obterHojeIso } from '@/src/store/useMesStore';
 import { ItemConta } from '@/src/components/contas/ItemConta';
 import { CampoTexto, EstadoVazio, Fab, SeletorMes } from '@/src/components/ui';
+import { DetalheDaConta, ResumoDasContas } from '@/src/components/contas/PainelContas';
+import { resumoDaLista } from '@/src/domain/resumoDaLista';
 import { MenuAdicionar } from '@/src/components/home/MenuAdicionar';
 import { classificarSituacao } from '@/src/domain/classificarSituacao';
 import { Categoria, LancamentoComDetalhes, SituacaoConta } from '@/src/types';
@@ -62,6 +64,7 @@ export default function ContasScreen() {
 
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [menuAberto, setMenuAberto] = useState(false);
+  const [selecionadoId, setSelecionadoId] = useState<number | null>(null);
 
   useEffect(() => {
     carregarMes(db);
@@ -172,6 +175,15 @@ export default function ContasScreen() {
     return resultado;
   }, [secoes]);
 
+  // No desktop a conta aberta aparece no painel ao lado; sem escolha, vale a primeira da lista
+  const selecionado = useMemo(() => {
+    const doId = lancamentosFiltrados.find((l) => l.id === selecionadoId);
+    if (doId) return doId;
+    const primeira = linhas.find((l) => l.tipo === 'conta');
+    return primeira && primeira.tipo === 'conta' ? primeira.lancamento : null;
+  }, [lancamentosFiltrados, linhas, selecionadoId]);
+  const resumoLista = useMemo(() => resumoDaLista(lancamentos), [lancamentos]);
+
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
@@ -183,226 +195,248 @@ export default function ContasScreen() {
       />
 
       <View style={largo ? styles.corpoLargo : styles.corpo}>
-        <View style={largo ? styles.filtrosLateral : undefined}>
-          {/* Barra de busca e filtros */}
-          <View style={{ paddingHorizontal: spacing.base, paddingTop: spacing.sm }}>
-            <CampoTexto
-              placeholder="Buscar conta pelo nome..."
-              value={busca}
-              onChangeText={setBusca}
-              containerStyle={{ marginBottom: spacing.xs }}
-            />
+        <View style={styles.colunaCentral}>
+          <View>
+            {/* Barra de busca e filtros */}
+            <View style={{ paddingHorizontal: spacing.base, paddingTop: spacing.sm }}>
+              <CampoTexto
+                placeholder="Buscar conta pelo nome..."
+                value={busca}
+                onChangeText={setBusca}
+                containerStyle={{ marginBottom: spacing.xs }}
+              />
 
-            {/* Chips de filtro: Todas | Pendentes | Pagas */}
-            <View style={[styles.filtrosRow, largo && { flexWrap: 'wrap' }]}>
-              {(['todas', 'pendentes', 'pagas'] as FiltroSituacao[]).map((sit) => {
-                const ativa = filtroSituacao === sit;
-                const rotulos: Record<FiltroSituacao, string> = {
-                  todas: 'Todas',
-                  pendentes: 'Pendentes',
-                  pagas: 'Pagas',
-                };
-                return (
-                  <Pressable
-                    key={sit}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: ativa }}
-                    onPress={() => setFiltroSituacao(sit)}
-                    style={[
-                      styles.filtroPill,
-                      {
-                        backgroundColor: ativa ? colors.acao : colors.surface,
-                        borderColor: ativa ? colors.primary : colors.border,
-                        borderRadius: radii.full,
-                        paddingHorizontal: spacing.md,
-                        paddingVertical: 6,
-                      },
-                    ]}>
-                    <Text
-                      style={{
-                        color: ativa ? '#FFFFFF' : colors.textSecondary,
-                        fontFamily: typography.fontFamily.medium,
-                        fontSize: 13,
-                      }}>
-                      {rotulos[sit]}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityState={{ checked: ordenarPorValor }}
-                accessibilityLabel="Mostrar as maiores contas primeiro"
-                onPress={() => setOrdenarPorValor(!ordenarPorValor)}
-                style={[
-                  styles.filtroPill,
-                  {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: ordenarPorValor ? colors.primaryLight : colors.surface,
-                    borderColor: ordenarPorValor ? colors.primary : colors.border,
-                    borderRadius: radii.full,
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: 6,
-                  },
-                ]}>
-                <Ionicons
-                  name="swap-vertical"
-                  size={14}
-                  color={ordenarPorValor ? colors.primary : colors.textSecondary}
-                />
-                <Text
-                  style={{
-                    color: ordenarPorValor ? colors.primary : colors.textSecondary,
-                    fontFamily: typography.fontFamily.medium,
-                    fontSize: 13,
-                    marginLeft: 4,
-                  }}>
-                  Maiores
-                </Text>
-              </Pressable>
-            </View>
-
-            {/* Chips de Categorias */}
-            {categorias.length > 0 ? (
-              <ScrollView
-                horizontal={!largo}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[
-                  styles.categoriasScroll,
-                  { paddingVertical: spacing.xs },
-                  largo && { flexWrap: 'wrap' },
-                ]}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: filtroCategoriaId === null }}
-                  onPress={() => setFiltroCategoriaId(null)}
-                  style={[
-                    styles.categoriaFiltroChip,
-                    {
-                      backgroundColor:
-                        filtroCategoriaId === null ? colors.surfaceVariant : 'transparent',
-                      borderColor: filtroCategoriaId === null ? colors.text : colors.border,
-                      borderRadius: radii.full,
-                    },
-                  ]}>
-                  <Text
-                    style={{
-                      color: colors.text,
-                      fontFamily: typography.fontFamily.medium,
-                      fontSize: 12,
-                    }}>
-                    Todas Categorias
-                  </Text>
-                </Pressable>
-                {categorias.map((cat) => {
-                  const ativo = filtroCategoriaId === cat.id;
+              {/* Chips de filtro: Todas | Pendentes | Pagas */}
+              <View style={[styles.filtrosRow, largo && { flexWrap: 'wrap' }]}>
+                {(['todas', 'pendentes', 'pagas'] as FiltroSituacao[]).map((sit) => {
+                  const ativa = filtroSituacao === sit;
+                  const rotulos: Record<FiltroSituacao, string> = {
+                    todas: 'Todas',
+                    pendentes: 'Pendentes',
+                    pagas: 'Pagas',
+                  };
                   return (
                     <Pressable
-                      key={cat.id}
+                      key={sit}
                       accessibilityRole="button"
-                      accessibilityState={{ selected: ativo }}
-                      onPress={() => setFiltroCategoriaId(ativo ? null : cat.id)}
+                      accessibilityState={{ selected: ativa }}
+                      onPress={() => setFiltroSituacao(sit)}
                       style={[
-                        styles.categoriaFiltroChip,
+                        styles.filtroPill,
                         {
-                          backgroundColor: ativo ? cat.cor : colors.surface,
-                          borderColor: ativo ? cat.cor : colors.border,
+                          backgroundColor: ativa ? colors.acao : colors.surface,
+                          borderColor: ativa ? colors.primary : colors.border,
                           borderRadius: radii.full,
+                          paddingHorizontal: spacing.md,
+                          paddingVertical: 6,
                         },
                       ]}>
                       <Text
                         style={{
-                          color: ativo ? '#FFFFFF' : colors.text,
+                          color: ativa ? '#FFFFFF' : colors.textSecondary,
                           fontFamily: typography.fontFamily.medium,
-                          fontSize: 12,
+                          fontSize: 13,
                         }}>
-                        {cat.nome}
+                        {rotulos[sit]}
                       </Text>
                     </Pressable>
                   );
                 })}
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: ordenarPorValor }}
+                  accessibilityLabel="Mostrar as maiores contas primeiro"
+                  onPress={() => setOrdenarPorValor(!ordenarPorValor)}
+                  style={[
+                    styles.filtroPill,
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: ordenarPorValor ? colors.primaryLight : colors.surface,
+                      borderColor: ordenarPorValor ? colors.primary : colors.border,
+                      borderRadius: radii.full,
+                      paddingHorizontal: spacing.md,
+                      paddingVertical: 6,
+                    },
+                  ]}>
+                  <Ionicons
+                    name="swap-vertical"
+                    size={14}
+                    color={ordenarPorValor ? colors.primary : colors.textSecondary}
+                  />
+                  <Text
+                    style={{
+                      color: ordenarPorValor ? colors.primary : colors.textSecondary,
+                      fontFamily: typography.fontFamily.medium,
+                      fontSize: 13,
+                      marginLeft: 4,
+                    }}>
+                    Maiores
+                  </Text>
+                </Pressable>
+              </View>
+
+              {/* Chips de Categorias */}
+              {categorias.length > 0 ? (
+                <ScrollView
+                  horizontal={!largo}
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={[
+                    styles.categoriasScroll,
+                    { paddingVertical: spacing.xs },
+                    largo && { flexWrap: 'wrap' },
+                  ]}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: filtroCategoriaId === null }}
+                    onPress={() => setFiltroCategoriaId(null)}
+                    style={[
+                      styles.categoriaFiltroChip,
+                      {
+                        backgroundColor:
+                          filtroCategoriaId === null ? colors.surfaceVariant : 'transparent',
+                        borderColor: filtroCategoriaId === null ? colors.text : colors.border,
+                        borderRadius: radii.full,
+                      },
+                    ]}>
+                    <Text
+                      style={{
+                        color: colors.text,
+                        fontFamily: typography.fontFamily.medium,
+                        fontSize: 12,
+                      }}>
+                      Todas Categorias
+                    </Text>
+                  </Pressable>
+                  {categorias.map((cat) => {
+                    const ativo = filtroCategoriaId === cat.id;
+                    return (
+                      <Pressable
+                        key={cat.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: ativo }}
+                        onPress={() => setFiltroCategoriaId(ativo ? null : cat.id)}
+                        style={[
+                          styles.categoriaFiltroChip,
+                          {
+                            backgroundColor: ativo ? cat.cor : colors.surface,
+                            borderColor: ativo ? cat.cor : colors.border,
+                            borderRadius: radii.full,
+                          },
+                        ]}>
+                        <Text
+                          style={{
+                            color: ativo ? '#FFFFFF' : colors.text,
+                            fontFamily: typography.fontFamily.medium,
+                            fontSize: 12,
+                          }}>
+                          {cat.nome}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              ) : null}
+            </View>
+          </View>
+          <View style={styles.listaArea}>
+            {/* Lista de Contas */}
+            {lancamentosFiltrados.length === 0 ? (
+              <ScrollView
+                contentContainerStyle={{ flex: 1, justifyContent: 'center' }}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={carregando}
+                    onRefresh={() => carregarMes(db)}
+                    colors={[colors.primary]}
+                  />
+                }>
+                <EstadoVazio
+                  icone="receipt-outline"
+                  titulo="Nenhuma conta encontrada"
+                  subtitulo={
+                    busca || filtroCategoriaId !== null || filtroSituacao !== 'todas'
+                      ? 'Tente mudar os filtros de busca'
+                      : 'Cadastre suas contas deste mês pelo botão "+"'
+                  }
+                  textoBotao={
+                    !busca && filtroCategoriaId === null && filtroSituacao === 'todas'
+                      ? 'Cadastrar primeira conta'
+                      : undefined
+                  }
+                  onPressBotao={() => router.push('/conta/nova')}
+                />
               </ScrollView>
-            ) : null}
+            ) : (
+              <FlatList
+                data={linhas}
+                keyExtractor={(item) => item.chave}
+                contentContainerStyle={{ padding: spacing.base, paddingBottom: 100 }}
+                initialNumToRender={15}
+                windowSize={7}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={carregando}
+                    onRefresh={() => carregarMes(db)}
+                    colors={[colors.primary]}
+                  />
+                }
+                renderItem={({ item }) =>
+                  item.tipo === 'cabecalho' ? (
+                    <View style={[styles.secaoCabecalho, { marginTop: spacing.sm }]}>
+                      <Text
+                        accessibilityRole="header"
+                        style={[
+                          styles.secaoTexto,
+                          {
+                            color:
+                              item.secao.situacao === 'atrasada'
+                                ? colors.danger
+                                : item.secao.situacao === 'esta_semana'
+                                  ? colors.warning
+                                  : item.secao.situacao === 'paga'
+                                    ? colors.success
+                                    : colors.textSecondary,
+                            fontFamily: typography.fontFamily.bold,
+                          },
+                        ]}>
+                        {item.secao.titulo.toUpperCase()} ({item.secao.itens.length})
+                      </Text>
+                    </View>
+                  ) : (
+                    <ItemConta
+                      lancamento={item.lancamento}
+                      selecionado={largo && selecionado?.id === item.lancamento.id}
+                      onPress={() =>
+                        largo
+                          ? setSelecionadoId(item.lancamento.id)
+                          : router.push(`/conta/${item.lancamento.conta_id}`)
+                      }
+                      onTogglePago={() =>
+                        marcarPago(db, item.lancamento.id, item.lancamento.pago === 0)
+                      }
+                    />
+                  )
+                }
+              />
+            )}
           </View>
         </View>
-        <View style={styles.listaArea}>
-          {/* Lista de Contas */}
-          {lancamentosFiltrados.length === 0 ? (
-            <ScrollView
-              contentContainerStyle={{ flex: 1, justifyContent: 'center' }}
-              refreshControl={
-                <RefreshControl
-                  refreshing={carregando}
-                  onRefresh={() => carregarMes(db)}
-                  colors={[colors.primary]}
-                />
-              }>
-              <EstadoVazio
-                icone="receipt-outline"
-                titulo="Nenhuma conta encontrada"
-                subtitulo={
-                  busca || filtroCategoriaId !== null || filtroSituacao !== 'todas'
-                    ? 'Tente mudar os filtros de busca'
-                    : 'Cadastre suas contas deste mês pelo botão "+"'
-                }
-                textoBotao={
-                  !busca && filtroCategoriaId === null && filtroSituacao === 'todas'
-                    ? 'Cadastrar primeira conta'
-                    : undefined
-                }
-                onPressBotao={() => router.push('/conta/nova')}
+        {largo ? (
+          <ScrollView
+            style={styles.painelLateral}
+            contentContainerStyle={{ padding: spacing.base, gap: spacing.base }}>
+            <ResumoDasContas resumo={resumoLista} />
+            {selecionado ? (
+              <DetalheDaConta
+                lancamento={selecionado}
+                hojeIso={hojeIso}
+                onMarcarPago={() => marcarPago(db, selecionado.id, selecionado.pago === 0)}
+                onAbrir={() => router.push(`/conta/${selecionado.conta_id}`)}
               />
-            </ScrollView>
-          ) : (
-            <FlatList
-              data={linhas}
-              keyExtractor={(item) => item.chave}
-              contentContainerStyle={{ padding: spacing.base, paddingBottom: 100 }}
-              initialNumToRender={15}
-              windowSize={7}
-              refreshControl={
-                <RefreshControl
-                  refreshing={carregando}
-                  onRefresh={() => carregarMes(db)}
-                  colors={[colors.primary]}
-                />
-              }
-              renderItem={({ item }) =>
-                item.tipo === 'cabecalho' ? (
-                  <View style={[styles.secaoCabecalho, { marginTop: spacing.sm }]}>
-                    <Text
-                      accessibilityRole="header"
-                      style={[
-                        styles.secaoTexto,
-                        {
-                          color:
-                            item.secao.situacao === 'atrasada'
-                              ? colors.danger
-                              : item.secao.situacao === 'esta_semana'
-                                ? colors.warning
-                                : item.secao.situacao === 'paga'
-                                  ? colors.success
-                                  : colors.textSecondary,
-                          fontFamily: typography.fontFamily.bold,
-                        },
-                      ]}>
-                      {item.secao.titulo.toUpperCase()} ({item.secao.itens.length})
-                    </Text>
-                  </View>
-                ) : (
-                  <ItemConta
-                    lancamento={item.lancamento}
-                    onPress={() => router.push(`/conta/${item.lancamento.conta_id}`)}
-                    onTogglePago={() =>
-                      marcarPago(db, item.lancamento.id, item.lancamento.pago === 0)
-                    }
-                  />
-                )
-              }
-            />
-          )}
-        </View>
+            ) : null}
+          </ScrollView>
+        ) : null}
       </View>
 
       {/* Toast / Banner Desfazer (5 segundos) */}
@@ -461,8 +495,9 @@ const styles = StyleSheet.create({
   },
   corpo: { flex: 1 },
   corpoLargo: { flex: 1, flexDirection: 'row' },
-  filtrosLateral: { width: 320 },
+  colunaCentral: { flex: 1 },
   listaArea: { flex: 1 },
+  painelLateral: { width: 380, flexGrow: 0, flexShrink: 0 },
   filtrosRow: {
     flexDirection: 'row',
     gap: 8,

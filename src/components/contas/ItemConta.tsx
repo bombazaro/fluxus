@@ -13,9 +13,11 @@ export interface ItemContaProps {
   lancamento: LancamentoComDetalhes;
   onPress: () => void;
   onTogglePago: () => void;
+  /** Destaca a conta aberta no painel lateral (computador). */
+  selecionado?: boolean;
 }
 
-export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps) {
+export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: ItemContaProps) {
   const { colors, typography, spacing, radii } = useTema();
   const hojeIso = obterHojeIso();
   const situacao = classificarSituacao(
@@ -62,7 +64,8 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
         styles.container,
         {
           backgroundColor: colors.surface,
-          borderColor: colors.border,
+          borderColor: selecionado ? colors.primary : colors.border,
+          borderWidth: selecionado ? 2 : 1,
           borderRadius: radii.card,
           padding: spacing.base,
           marginBottom: spacing.sm,
