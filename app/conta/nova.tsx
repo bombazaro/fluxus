@@ -36,6 +36,7 @@ import {
 } from '@/src/domain/gerarLancamentos';
 import { useMesStore, obterHojeIso, obterMesAtualIso } from '@/src/store/useMesStore';
 import { formatarData, formatarMoeda, dataBrParaIso } from '@/src/utils/formatadores';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 import { ModoDivisao, montarDivisao, redistribuirDivisao } from '@/src/domain/dividirConta';
 import { SeletorCategoria } from '@/src/components/contas/SeletorCategoria';
 import { FaixaIa } from '@/src/components/ia/FaixaIa';
@@ -312,7 +313,7 @@ export default function NovaContaModal() {
       });
 
       await carregarMes(db);
-      router.back();
+      voltarOuIrPara(router);
     } catch (err) {
       console.error('Erro ao salvar conta:', err);
       setSalvando(false);
@@ -345,7 +346,7 @@ export default function NovaContaModal() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Fechar"
-          onPress={() => router.back()}
+          onPress={() => voltarOuIrPara(router)}
           style={styles.btnFechar}>
           <Ionicons name="close" size={24} color={colors.text} />
         </Pressable>

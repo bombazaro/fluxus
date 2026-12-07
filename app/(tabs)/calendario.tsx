@@ -8,6 +8,10 @@ import { estiloGrafico } from '@/src/utils/layout';
 import { obterHojeIso, obterMesAtualIso, useMesStore } from '@/src/store/useMesStore';
 import { MarcaDia, montarCalendario } from '@/src/domain/montarCalendario';
 import { corDaMarca, GradeMensal, ROTULO_MARCA } from '@/src/components/calendario/GradeMensal';
+import { PainelDoDia } from '@/src/components/calendario/PainelDoDia';
+import { ResumoDasContas } from '@/src/components/contas/PainelContas';
+import { resumoDaLista } from '@/src/domain/resumoDaLista';
+import { useTamanhoDaTela } from '@/src/hooks/useTamanhoDaTela';
 import { ListaDoDia } from '@/src/components/calendario/ListaDoDia';
 import { Cartao, SeletorMes } from '@/src/components/ui';
 import { ItemConta } from '@/src/components/contas/ItemConta';
@@ -31,6 +35,7 @@ export default function CalendarioScreen() {
   } = useMesStore();
 
   const [diaSelecionado, setDiaSelecionado] = useState<number | null>(null);
+  const largo = useTamanhoDaTela() === 'largo';
 
   useEffect(() => {
     carregarMes(db);
@@ -50,10 +55,15 @@ export default function CalendarioScreen() {
     [mesRef, lancamentos, rendas, hojeIso]
   );
 
+  // No computador o painel do lado já abre mostrando o dia de hoje, se ele cair neste mês
+  const diaEfetivo =
+    diaSelecionado ?? (largo && hojeIso.startsWith(mesRef) ? Number(hojeIso.slice(8, 10)) : null);
+
   const diaAberto = useMemo(
-    () => semanas.flat().find((d) => d?.dia === diaSelecionado) ?? null,
-    [semanas, diaSelecionado]
+    () => semanas.flat().find((d) => d?.dia === diaEfetivo) ?? null,
+    [semanas, diaEfetivo]
   );
+  const resumoLista = useMemo(() => resumoDaLista(lancamentos), [lancamentos]);
 
   const lancamentosDoDia = useMemo(
     () =>
@@ -114,32 +124,52 @@ export default function CalendarioScreen() {
         mostrarBotaoHoje={!estaNoMesAtual}
       />
 
-      <ScrollView contentContainerStyle={[{ padding: spacing.base }, estiloGrafico]}>
-        <Cartao {...gestoTrocaMes.panHandlers}>
-          <GradeMensal
-            semanas={semanas}
-            diaSelecionado={diaSelecionado}
-            onSelecionarDia={setDiaSelecionado}
-          />
+      <ScrollView
+        contentContainerStyle={[{ padding: spacing.base }, largo ? undefined : estiloGrafico]}>
+        <View style={largo ? styles.linhaLarga : undefined}>
+          <View style={largo ? { flex: 3 } : undefined}>
+            <Cartao {...gestoTrocaMes.panHandlers}>
+              <GradeMensal
+                semanas={semanas}
+                diaSelecionado={diaEfetivo}
+                onSelecionarDia={setDiaSelecionado}
+                celulaAlta={largo}
+              />
 
-          {/* Legenda das cores */}
-          <View style={[styles.legenda, { marginTop: spacing.md, gap: spacing.md }]}>
-            {(Object.keys(ROTULO_MARCA) as MarcaDia[]).map((marca) => (
-              <View key={marca} style={styles.legendaItem}>
-                <View style={[styles.ponto, { backgroundColor: corDaMarca(marca, colors) }]} />
-                <Text
-                  style={{
-                    color: colors.textSecondary,
-                    fontFamily: typography.fontFamily.regular,
-                    fontSize: typography.fontSize.caption,
-                    marginLeft: spacing.xs,
-                  }}>
-                  {ROTULO_MARCA[marca]}
-                </Text>
+              {/* Legenda das cores */}
+              <View style={[styles.legenda, { marginTop: spacing.md, gap: spacing.md }]}>
+                {(Object.keys(ROTULO_MARCA) as MarcaDia[]).map((marca) => (
+                  <View key={marca} style={styles.legendaItem}>
+                    <View style={[styles.ponto, { backgroundColor: corDaMarca(marca, colors) }]} />
+                    <Text
+                      style={{
+                        color: colors.textSecondary,
+                        fontFamily: typography.fontFamily.regular,
+                        fontSize: typography.fontSize.caption,
+                        marginLeft: spacing.xs,
+                      }}>
+                      {ROTULO_MARCA[marca]}
+                    </Text>
+                  </View>
+                ))}
               </View>
-            ))}
+            </Cartao>
           </View>
-        </Cartao>
+          {largo ? (
+            <View style={styles.painelDireito}>
+              <PainelDoDia
+                dataIso={diaAberto?.dataIso ?? null}
+                hojeIso={hojeIso}
+                lancamentos={lancamentosDoDia}
+                rendas={rendasDoDia}
+                totalContasCentavos={diaAberto?.totalContasCentavos ?? 0}
+                onAbrirConta={(contaId) => router.push(`/conta/${contaId}`)}
+                onTogglePago={(l) => marcarPago(db, l.id, l.pago === 0)}
+              />
+              <ResumoDasContas resumo={resumoLista} />
+            </View>
+          ) : null}
+        </View>
 
         {/* Contas sem data de vencimento não têm dia na grade */}
         {lancamentosSemVencimento.length > 0 ? (
@@ -167,7 +197,7 @@ export default function CalendarioScreen() {
       </ScrollView>
 
       <ListaDoDia
-        dataIso={diaAberto?.dataIso ?? null}
+        dataIso={largo ? null : (diaAberto?.dataIso ?? null)}
         lancamentos={lancamentosDoDia}
         rendas={rendasDoDia}
         totalContasCentavos={diaAberto?.totalContasCentavos ?? 0}
@@ -188,6 +218,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  linhaLarga: { flexDirection: 'row', alignItems: 'flex-start', gap: 24 },
+  painelDireito: { flex: 2, gap: 24 },
   legenda: {
     flexDirection: 'row',
     flexWrap: 'wrap',

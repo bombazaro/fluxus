@@ -1,11 +1,16 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTema } from '@/src/theme';
 import { LancamentoComDetalhes } from '@/src/types';
 import { Etiqueta } from '@/src/components/ui/Etiqueta';
-import { formatarData, formatarMesAno, formatarMoeda } from '@/src/utils/formatadores';
+import {
+  formatarData,
+  formatarDataCurta,
+  formatarMesAno,
+  formatarMoeda,
+} from '@/src/utils/formatadores';
 import { classificarSituacao } from '@/src/domain/classificarSituacao';
 import { obterHojeIso } from '@/src/store/useMesStore';
 
@@ -13,10 +18,14 @@ export interface ItemContaProps {
   lancamento: LancamentoComDetalhes;
   onPress: () => void;
   onTogglePago: () => void;
+  /** Destaca a conta aberta no painel lateral (computador). */
+  selecionado?: boolean;
 }
 
-export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps) {
+export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: ItemContaProps) {
   const { colors, typography, spacing, radii } = useTema();
+  // Em telas muito estreitas (320 px) o ícone encolhe e os espaços diminuem para o nome caber
+  const estreito = useWindowDimensions().width < 360;
   const hojeIso = obterHojeIso();
   const situacao = classificarSituacao(
     lancamento.vencimento,
@@ -62,9 +71,10 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
         styles.container,
         {
           backgroundColor: colors.surface,
-          borderColor: colors.border,
+          borderColor: selecionado ? colors.primary : colors.border,
+          borderWidth: selecionado ? 2 : 1,
           borderRadius: radii.card,
-          padding: spacing.base,
+          padding: estreito ? spacing.md : spacing.base,
           marginBottom: spacing.sm,
           opacity: pressed ? 0.9 : isPago ? 0.75 : 1,
         },
@@ -80,8 +90,8 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
           styles.checkbox,
           {
             backgroundColor: isPago ? colors.success : 'transparent',
-            borderColor: isPago ? colors.success : colors.border,
-            marginRight: spacing.md,
+            borderColor: isPago ? colors.success : colors.textMuted,
+            marginRight: estreito ? spacing.sm : spacing.md,
           },
         ]}>
         {isPago ? <Ionicons name="checkmark" size={18} color="#FFFFFF" /> : null}
@@ -93,7 +103,9 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
           styles.categoriaIcone,
           {
             backgroundColor: lancamento.categoria_cor + '20',
-            marginRight: spacing.md,
+            marginRight: estreito ? spacing.sm : spacing.md,
+            width: estreito ? 36 : 44,
+            height: estreito ? 36 : 44,
           },
         ]}>
         <Ionicons
@@ -139,8 +151,16 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
           style={[
             styles.vencimento,
             {
-              color: situacao === 'atrasada' ? colors.danger : colors.textSecondary,
-              fontFamily: typography.fontFamily.regular,
+              color:
+                situacao === 'atrasada'
+                  ? colors.danger
+                  : situacao === 'esta_semana'
+                    ? colors.warning
+                    : colors.textSecondary,
+              fontFamily:
+                situacao === 'esta_semana'
+                  ? typography.fontFamily.semiBold
+                  : typography.fontFamily.regular,
               fontSize: typography.fontSize.caption,
               marginTop: 2,
             },
@@ -149,7 +169,7 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
             ? situacao === 'atrasada'
               ? `Não paga em ${formatarMesAno(lancamento.mes_ref)}`
               : 'Sem data de vencimento'
-            : `Venc. ${formatarData(lancamento.vencimento)}`}
+            : `Venc. ${estreito ? formatarDataCurta(lancamento.vencimento) : formatarData(lancamento.vencimento)}`}
         </Text>
 
         <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
@@ -197,17 +217,17 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   checkbox: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoriaIcone: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -230,7 +250,7 @@ const styles = StyleSheet.create({
   valorCol: {
     alignItems: 'flex-end',
     justifyContent: 'center',
-    marginLeft: 12,
+    marginLeft: 8,
   },
   valor: {},
   compartilhadoTexto: {},

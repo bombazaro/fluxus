@@ -32,7 +32,7 @@ export function Fab({
       style={({ pressed }) => [
         styles.fab,
         {
-          backgroundColor: colors.primary,
+          backgroundColor: colors.acao,
           bottom: spacing.xl,
           right: spacing.xl,
           shadowColor: colors.cardShadow,

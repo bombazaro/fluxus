@@ -12,6 +12,9 @@ interface ContaState {
   situacao: SituacaoSync;
   ultimaVez: string | null;
   erro: string | null;
+  /** Este aparelho estava ligado a uma conta e ficou sem login sem a pessoa ter saído. */
+  perdeuLogin: boolean;
+  definirPerdeuLogin: (perdeu: boolean) => void;
   definirRede: (rede: Rede | null) => void;
   definirUsuario: (usuario: Usuario | null) => void;
   comecou: () => void;
@@ -25,6 +28,8 @@ export const useContaStore = create<ContaState>((set) => ({
   situacao: 'desligada',
   ultimaVez: null,
   erro: null,
+  perdeuLogin: false,
+  definirPerdeuLogin: (perdeuLogin) => set({ perdeuLogin }),
   definirRede: (rede) =>
     set({ rede, situacao: rede ? 'parada' : 'desligada', erro: null, ultimaVez: null }),
   definirUsuario: (usuario) => set({ usuario }),

@@ -44,7 +44,7 @@ export function SugestaoCategoria({ nomeDaCategoria, onUsar }: SugestaoCategoria
           paddingVertical: spacing.xs,
           paddingHorizontal: spacing.md,
           borderRadius: radii.full,
-          backgroundColor: colors.primary,
+          backgroundColor: colors.acao,
         }}>
         <Text
           style={{

@@ -8,6 +8,7 @@ import { obterHojeIso, useMesStore } from '@/src/store/useMesStore';
 import { Fab, SeletorMes } from '@/src/components/ui';
 import { DuasColunas } from '@/src/components/ui/DuasColunas';
 import { AvisoErroCarregar } from '@/src/components/home/AvisoErroCarregar';
+import { AvisoSessaoPerdida } from '@/src/components/home/AvisoSessaoPerdida';
 import { AvisoAperto } from '@/src/components/home/AvisoAperto';
 import { CartaoSobra } from '@/src/components/home/CartaoSobra';
 import { ResumoTotais } from '@/src/components/home/ResumoTotais';
@@ -147,6 +148,8 @@ export default function HomeScreen() {
           }}>
           {saudacao(new Date().getHours(), nome)}
         </Text>
+
+        <AvisoSessaoPerdida />
 
         {erro ? <AvisoErroCarregar /> : null}
 

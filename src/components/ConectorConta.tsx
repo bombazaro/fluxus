@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { usuarioAtual } from '@/src/services/conta';
-import { ligarAparelhoVazio } from '@/src/services/sync/ligacao';
+import { aparelhoPerdeuLogin, ligarAparelhoVazio } from '@/src/services/sync/ligacao';
 import { criarRedeSupabase, obterClienteSupabase } from '@/src/services/sync/supabase';
 import { useConfigStore } from '@/src/store/useConfigStore';
 import { useContaStore } from '@/src/store/useContaStore';
@@ -26,7 +26,13 @@ export function ConectorConta() {
         const usuario = await usuarioAtual(cliente.auth);
         if (!ativo) return;
         conta.definirUsuario(usuario);
-        if (!usuario) return conta.definirRede(null);
+        if (!usuario) {
+          conta.definirRede(null);
+          const perdeu = await aparelhoPerdeuLogin(db);
+          if (ativo) conta.definirPerdeuLogin(perdeu);
+          return;
+        }
+        conta.definirPerdeuLogin(false);
         const ligado = await db.getFirstAsync<{ valor: string }>(
           "SELECT valor FROM sync_estado WHERE chave = 'usuario_id';"
         );
@@ -54,6 +60,10 @@ export function ConectorConta() {
       if (evento === 'SIGNED_OUT') {
         useContaStore.getState().definirUsuario(null);
         useContaStore.getState().definirRede(null);
+        // sessão que venceu também dispara este evento; só avisa quem não saiu de propósito
+        void aparelhoPerdeuLogin(db)
+          .then((perdeu) => ativo && useContaStore.getState().definirPerdeuLogin(perdeu))
+          .catch(() => undefined);
       }
     });
 
