@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Href, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTema } from '@/src/theme';
 import { Cartao } from '@/src/components/ui';
+import { estiloGrafico } from '@/src/utils/layout';
 
 type IconeIonicons = keyof typeof Ionicons.glyphMap;
 
@@ -66,7 +67,12 @@ export default function MaisScreen() {
         </Text>
       </View>
 
-      <View style={{ paddingHorizontal: spacing.lg }}>
+      <ScrollView
+        contentContainerStyle={{
+          paddingHorizontal: spacing.lg,
+          paddingBottom: spacing.xxl,
+          ...estiloGrafico,
+        }}>
         {ITENS.map((item) => (
           <Pressable
             key={item.titulo}
@@ -99,7 +105,7 @@ export default function MaisScreen() {
             </Cartao>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
