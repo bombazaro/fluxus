@@ -4,6 +4,8 @@ import { TABELAS_SYNC } from '@/src/domain/sync/registro';
 import { sincronizar } from './motor';
 import { Rede } from './rede';
 
+const CHAVE_SAIDA_DE_PROPOSITO = 'saiu_da_conta';
+
 export class ErroOutraConta extends Error {
   constructor() {
     super(
@@ -53,6 +55,7 @@ export async function ligarConta(
      ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor;`,
     [usuarioId]
   );
+  await db.runAsync(`DELETE FROM sync_estado WHERE chave = '${CHAVE_SAIDA_DE_PROPOSITO}';`);
   await sincronizar(db, rede);
   return naNuvem ? 'mesclado' : 'novo';
 }
@@ -108,4 +111,26 @@ export async function ligarAparelhoVazio(
   if (await temDadosParaProteger(db)) return false;
   await ligarConta(db, rede, usuarioId);
   return true;
+}
+
+/** A pessoa escolheu sair da conta: daí em diante, ficar sem login não é um problema. */
+export async function marcarSaidaDeProposito(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO sync_estado (chave, valor) VALUES (?, '1')
+     ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor;`,
+    [CHAVE_SAIDA_DE_PROPOSITO]
+  );
+}
+
+/**
+ * Este aparelho foi ligado a uma conta, mas a pessoa não saiu de propósito. Chamada quando não
+ * há login: a sessão venceu ou foi apagada pelo navegador, e as mudanças daqui deixam de subir
+ * sem nenhum sinal. Quem usa deve avisar a pessoa para entrar de novo.
+ */
+export async function aparelhoPerdeuLogin(db: SQLiteDatabase): Promise<boolean> {
+  const linhas = await db.getAllAsync<{ chave: string }>(
+    `SELECT chave FROM sync_estado WHERE chave IN ('usuario_id', '${CHAVE_SAIDA_DE_PROPOSITO}');`
+  );
+  const chaves = linhas.map((l) => l.chave);
+  return chaves.includes('usuario_id') && !chaves.includes(CHAVE_SAIDA_DE_PROPOSITO);
 }

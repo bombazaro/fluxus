@@ -1,9 +1,11 @@
 import { SQLiteDatabase } from 'expo-sqlite';
 import {
   apagarDadosDaNuvem,
+  aparelhoPerdeuLogin,
   ErroOutraConta,
   ligarAparelhoVazio,
   ligarConta,
+  marcarSaidaDeProposito,
   temDadosParaProteger,
 } from '../src/services/sync/ligacao';
 import { sincronizar } from '../src/services/sync/motor';
@@ -182,5 +184,36 @@ describe('ligarAparelhoVazio', () => {
     expect(await ligarAparelhoVazio(a, rede, 'u1')).toBe(false);
     expect(await ligarAparelhoVazio(a, rede, 'u2')).toBe(false);
     expect(await ligadoA(a)).toBe('u1');
+  });
+});
+
+describe('aparelhoPerdeuLogin', () => {
+  it('aparelho nunca ligado a uma conta não perdeu nada', async () => {
+    const a = await criarBanco();
+    expect(await aparelhoPerdeuLogin(a)).toBe(false);
+  });
+
+  it('aparelho ligado, sem login (sessão vencida): perdeu o login', async () => {
+    const a = await criarBanco();
+    const { rede } = criarRedeFalsa();
+    await ligarConta(a, rede, 'u1');
+    expect(await aparelhoPerdeuLogin(a)).toBe(true);
+  });
+
+  it('quem saiu da conta de propósito não recebe o aviso', async () => {
+    const a = await criarBanco();
+    const { rede } = criarRedeFalsa();
+    await ligarConta(a, rede, 'u1');
+    await marcarSaidaDeProposito(a);
+    expect(await aparelhoPerdeuLogin(a)).toBe(false);
+  });
+
+  it('entrar de novo apaga a saída de propósito: perder o login depois volta a avisar', async () => {
+    const a = await criarBanco();
+    const { rede } = criarRedeFalsa();
+    await ligarConta(a, rede, 'u1');
+    await marcarSaidaDeProposito(a);
+    await ligarConta(a, rede, 'u1');
+    expect(await aparelhoPerdeuLogin(a)).toBe(true);
   });
 });

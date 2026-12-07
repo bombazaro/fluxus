@@ -12,6 +12,7 @@ import {
   apagarDadosDaNuvem,
   ErroOutraConta,
   ligarConta,
+  marcarSaidaDeProposito,
   temDadosParaProteger,
 } from '@/src/services/sync/ligacao';
 import { sincronizar } from '@/src/services/sync/motor';
@@ -113,6 +114,7 @@ export default function ContaSincronizadaScreen() {
     const resultado = await ligarConta(db, novaRede, pessoa.id);
     useContaStore.getState().definirUsuario(pessoa);
     useContaStore.getState().definirRede(novaRede);
+    useContaStore.getState().definirPerdeuLogin(false);
     await useConfigStore.getState().carregar(db);
     await carregarMes(db);
     avisar(
@@ -126,6 +128,8 @@ export default function ContaSincronizadaScreen() {
 
   const tratarErroDeLigacao = async (e: unknown) => {
     if (e instanceof ErroOutraConta && cliente) {
+      // a saída foi consequência da recusa, não uma sessão perdida: sem aviso de "entre de novo"
+      await marcarSaidaDeProposito(db).catch(() => {});
       await sair(cliente.auth).catch(() => {});
       useContaStore.getState().definirUsuario(null);
     }
@@ -196,9 +200,12 @@ export default function ContaSincronizadaScreen() {
       'Sair'
     );
     if (!sim) return;
+    // antes de sair, para o aviso de "perdeu o login" não aparecer por uma saída escolhida
+    await marcarSaidaDeProposito(db);
     await sair(cliente.auth);
     useContaStore.getState().definirUsuario(null);
     useContaStore.getState().definirRede(null);
+    useContaStore.getState().definirPerdeuLogin(false);
   };
 
   const apagarNuvem = async () => {

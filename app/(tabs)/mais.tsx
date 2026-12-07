@@ -4,6 +4,7 @@ import { Href, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTema } from '@/src/theme';
 import { Cartao } from '@/src/components/ui';
+import { AvisoSessaoPerdida } from '@/src/components/home/AvisoSessaoPerdida';
 import { estiloGrafico } from '@/src/utils/layout';
 
 type IconeIonicons = keyof typeof Ionicons.glyphMap;
@@ -73,6 +74,7 @@ export default function MaisScreen() {
           paddingBottom: spacing.xxl,
           ...estiloGrafico,
         }}>
+        <AvisoSessaoPerdida />
         {ITENS.map((item) => (
           <Pressable
             key={item.titulo}
