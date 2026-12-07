@@ -9,6 +9,7 @@ import { Botao, Cartao } from '@/src/components/ui';
 import { useMesStore } from '@/src/store/useMesStore';
 import { exportarBackup, importarBackup } from '@/src/services/backup';
 import { formatarData } from '@/src/utils/formatadores';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 import { DESTE_APARELHO, DO_APARELHO, NESTE_APARELHO } from '@/src/utils/aparelho';
 import { avisar } from '@/src/utils/avisar';
 import { estiloFormulario } from '@/src/utils/layout';
@@ -89,7 +90,7 @@ export default function BackupScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar"
-          onPress={() => router.back()}
+          onPress={() => voltarOuIrPara(router)}
           hitSlop={12}
           style={styles.btnVoltar}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />

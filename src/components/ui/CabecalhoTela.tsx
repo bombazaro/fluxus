@@ -1,17 +1,20 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Href, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTema } from '@/src/theme';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 
 export interface CabecalhoTelaProps {
   titulo: string;
   /** Algo à direita do título (ex.: botão de ação). */
   direita?: React.ReactNode;
+  /** Para onde ir quando não há tela anterior (página aberta direto). Padrão: início. */
+  voltarPara?: Href;
 }
 
 /** Barra do topo das telas empilhadas: voltar + título. */
-export function CabecalhoTela({ titulo, direita }: CabecalhoTelaProps) {
+export function CabecalhoTela({ titulo, direita, voltarPara }: CabecalhoTelaProps) {
   const router = useRouter();
   const { colors, typography, spacing } = useTema();
 
@@ -28,7 +31,7 @@ export function CabecalhoTela({ titulo, direita }: CabecalhoTelaProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Voltar"
-        onPress={() => router.back()}
+        onPress={() => voltarOuIrPara(router, voltarPara)}
         hitSlop={12}
         style={styles.btnVoltar}>
         <Ionicons name="arrow-back" size={24} color={colors.text} />

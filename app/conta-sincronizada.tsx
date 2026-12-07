@@ -239,7 +239,7 @@ export default function ContaSincronizadaScreen() {
     <SafeAreaView
       edges={['top', 'left', 'right', 'bottom']}
       style={{ flex: 1, backgroundColor: colors.background }}>
-      <CabecalhoTela titulo="Conta e sincronização" />
+      <CabecalhoTela titulo="Conta e sincronização" voltarPara="/(tabs)/mais" />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}>

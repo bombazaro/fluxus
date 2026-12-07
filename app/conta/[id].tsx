@@ -22,6 +22,7 @@ import { lancamentosRepo } from '@/src/db/repositorios/lancamentosRepo';
 import { useMesStore } from '@/src/store/useMesStore';
 import { useConfigStore } from '@/src/store/useConfigStore';
 import { formatarData, formatarMesAno, formatarMoeda } from '@/src/utils/formatadores';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 import { calcularMediaLancamentos, SugestaoValor } from '@/src/domain/sugerirValor';
 import { SeletorCategoria } from '@/src/components/contas/SeletorCategoria';
 import { DIA_SEM_VENCIMENTO } from '@/src/domain/gerarLancamentos';
@@ -260,7 +261,7 @@ export default function DetalheContaScreen() {
           if (lancamentoDoMes) {
             await lancamentosRepo.excluirSoDesteMes(db, lancamentoDoMes);
             await carregarMes(db);
-            router.back();
+            voltarOuIrPara(router);
           }
         },
       },
@@ -270,7 +271,7 @@ export default function DetalheContaScreen() {
         onPress: async () => {
           await contasRepo.encerrarAPartirDe(db, conta.id, mesRef);
           await carregarMes(db);
-          router.back();
+          voltarOuIrPara(router);
         },
       },
       { text: 'Cancelar', style: 'cancel' },
@@ -303,7 +304,7 @@ export default function DetalheContaScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar"
-          onPress={() => router.back()}
+          onPress={() => voltarOuIrPara(router)}
           hitSlop={12}
           style={styles.btnVoltar}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />

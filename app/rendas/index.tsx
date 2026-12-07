@@ -11,6 +11,7 @@ import { rendasRepo } from '@/src/db/repositorios/rendasRepo';
 import { useMesStore } from '@/src/store/useMesStore';
 import { ModalValorRecebido } from '@/src/components/rendas/ModalValorRecebido';
 import { formatarMesAno, formatarMoeda } from '@/src/utils/formatadores';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 import { avisar } from '@/src/utils/avisar';
 import { estiloFormulario, estiloJanela } from '@/src/utils/layout';
 
@@ -193,7 +194,7 @@ export default function RendasScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar"
-          onPress={() => router.back()}
+          onPress={() => voltarOuIrPara(router)}
           hitSlop={12}
           style={styles.btnVoltar}>
           <Ionicons name="arrow-back" size={24} color={colors.text} />

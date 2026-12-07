@@ -22,6 +22,7 @@ import { montarGastoRapido } from '@/src/domain/gastoRapido';
 import { obterHojeIso, useMesStore } from '@/src/store/useMesStore';
 import { Categoria } from '@/src/types';
 import { dataBrParaIso, formatarData } from '@/src/utils/formatadores';
+import { voltarOuIrPara } from '@/src/utils/navegacao';
 import { avisar } from '@/src/utils/avisar';
 import { estiloFormulario } from '@/src/utils/layout';
 
@@ -117,7 +118,7 @@ export default function GastoRapidoScreen() {
     try {
       await contasRepo.registrarGastoRapido(db, gasto.conta, gasto.lancamento);
       await carregarMes(db);
-      router.back();
+      voltarOuIrPara(router);
     } catch (err) {
       console.error('Erro ao lançar gasto:', err);
       avisar('Erro', 'Não foi possível lançar o gasto. Tente de novo.');
