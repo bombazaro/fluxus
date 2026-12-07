@@ -1,11 +1,16 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTema } from '@/src/theme';
 import { LancamentoComDetalhes } from '@/src/types';
 import { Etiqueta } from '@/src/components/ui/Etiqueta';
-import { formatarData, formatarMesAno, formatarMoeda } from '@/src/utils/formatadores';
+import {
+  formatarData,
+  formatarDataCurta,
+  formatarMesAno,
+  formatarMoeda,
+} from '@/src/utils/formatadores';
 import { classificarSituacao } from '@/src/domain/classificarSituacao';
 import { obterHojeIso } from '@/src/store/useMesStore';
 
@@ -19,6 +24,8 @@ export interface ItemContaProps {
 
 export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: ItemContaProps) {
   const { colors, typography, spacing, radii } = useTema();
+  // Em telas muito estreitas (320 px) o ícone encolhe e os espaços diminuem para o nome caber
+  const estreito = useWindowDimensions().width < 360;
   const hojeIso = obterHojeIso();
   const situacao = classificarSituacao(
     lancamento.vencimento,
@@ -67,7 +74,7 @@ export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: It
           borderColor: selecionado ? colors.primary : colors.border,
           borderWidth: selecionado ? 2 : 1,
           borderRadius: radii.card,
-          padding: spacing.base,
+          padding: estreito ? spacing.md : spacing.base,
           marginBottom: spacing.sm,
           opacity: pressed ? 0.9 : isPago ? 0.75 : 1,
         },
@@ -84,7 +91,7 @@ export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: It
           {
             backgroundColor: isPago ? colors.success : 'transparent',
             borderColor: isPago ? colors.success : colors.textMuted,
-            marginRight: spacing.md,
+            marginRight: estreito ? spacing.sm : spacing.md,
           },
         ]}>
         {isPago ? <Ionicons name="checkmark" size={18} color="#FFFFFF" /> : null}
@@ -96,7 +103,9 @@ export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: It
           styles.categoriaIcone,
           {
             backgroundColor: lancamento.categoria_cor + '20',
-            marginRight: spacing.md,
+            marginRight: estreito ? spacing.sm : spacing.md,
+            width: estreito ? 36 : 44,
+            height: estreito ? 36 : 44,
           },
         ]}>
         <Ionicons
@@ -160,7 +169,7 @@ export function ItemConta({ lancamento, onPress, onTogglePago, selecionado }: It
             ? situacao === 'atrasada'
               ? `Não paga em ${formatarMesAno(lancamento.mes_ref)}`
               : 'Sem data de vencimento'
-            : `Venc. ${formatarData(lancamento.vencimento)}`}
+            : `Venc. ${estreito ? formatarDataCurta(lancamento.vencimento) : formatarData(lancamento.vencimento)}`}
         </Text>
 
         <View style={{ marginTop: 4, alignSelf: 'flex-start' }}>
@@ -241,7 +250,7 @@ const styles = StyleSheet.create({
   valorCol: {
     alignItems: 'flex-end',
     justifyContent: 'center',
-    marginLeft: 12,
+    marginLeft: 8,
   },
   valor: {},
   compartilhadoTexto: {},

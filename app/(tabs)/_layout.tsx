@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTema } from '@/src/theme';
-import { Platform, Text } from 'react-native';
+import { Platform, Text, useWindowDimensions } from 'react-native';
 import { LARGURA_MENU_LATERAL } from '@/src/domain/tamanhoDaTela';
 import { useTamanhoDaTela } from '@/src/hooks/useTamanhoDaTela';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function TabLayout() {
   const { colors, typography } = useTema();
   const insets = useSafeAreaInsets();
+  const estreito = useWindowDimensions().width < 360;
   // No desktop as abas viram um menu na lateral esquerda
   const lateral = useTamanhoDaTela() === 'largo';
 
@@ -21,7 +22,7 @@ export default function TabLayout() {
         tabBarActiveBackgroundColor: lateral ? colors.cascoTexto : undefined,
         tabBarItemStyle: lateral
           ? { borderRadius: 12, marginHorizontal: 12, marginVertical: 2 }
-          : undefined,
+          : { paddingHorizontal: 0 },
         tabBarPosition: lateral ? 'left' : 'bottom',
         tabBarVariant: lateral ? 'material' : 'uikit',
         tabBarStyle: lateral
@@ -49,7 +50,7 @@ export default function TabLayout() {
             style={{
               color,
               fontFamily: typography.fontFamily.medium,
-              fontSize: lateral ? 15 : 12,
+              fontSize: lateral ? 15 : estreito ? 10.5 : 12,
               marginLeft: lateral ? 10 : 0,
             }}>
             {children}
