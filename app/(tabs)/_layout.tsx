@@ -9,9 +9,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 export default function TabLayout() {
   const { colors, typography } = useTema();
   const insets = useSafeAreaInsets();
-  const estreito = useWindowDimensions().width < 360;
+  const { width: largura, height: altura } = useWindowDimensions();
+  const estreito = largura < 360;
   // No desktop as abas viram um menu na lateral esquerda
   const lateral = useTamanhoDaTela() === 'largo';
+  // Celular deitado: a barra encolhe e o rótulo vai para o lado do ícone, para sobrar tela para o conteúdo
+  const deitado = !lateral && altura < 480;
 
   return (
     <Tabs
@@ -24,6 +27,7 @@ export default function TabLayout() {
           ? { borderRadius: 12, marginHorizontal: 12, marginVertical: 2 }
           : { paddingHorizontal: 0 },
         tabBarPosition: lateral ? 'left' : 'bottom',
+        tabBarLabelPosition: deitado ? 'beside-icon' : undefined,
         tabBarVariant: lateral ? 'material' : 'uikit',
         tabBarStyle: lateral
           ? {
@@ -38,9 +42,11 @@ export default function TabLayout() {
               backgroundColor: colors.tabBar,
               borderTopColor: colors.tabBarBorder,
               borderTopWidth: 1,
-              height: 58 + (Platform.OS === 'ios' ? insets.bottom : Math.max(insets.bottom, 6)),
+              height:
+                (deitado ? 44 : 58) +
+                (Platform.OS === 'ios' ? insets.bottom : Math.max(insets.bottom, 6)),
               paddingBottom: Math.max(insets.bottom, 6),
-              paddingTop: 6,
+              paddingTop: deitado ? 2 : 6,
             },
         tabBarLabel: ({ color, children }) => (
           <Text
