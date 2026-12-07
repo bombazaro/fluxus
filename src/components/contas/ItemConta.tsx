@@ -80,7 +80,7 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
           styles.checkbox,
           {
             backgroundColor: isPago ? colors.success : 'transparent',
-            borderColor: isPago ? colors.success : colors.border,
+            borderColor: isPago ? colors.success : colors.textMuted,
             marginRight: spacing.md,
           },
         ]}>
@@ -139,8 +139,16 @@ export function ItemConta({ lancamento, onPress, onTogglePago }: ItemContaProps)
           style={[
             styles.vencimento,
             {
-              color: situacao === 'atrasada' ? colors.danger : colors.textSecondary,
-              fontFamily: typography.fontFamily.regular,
+              color:
+                situacao === 'atrasada'
+                  ? colors.danger
+                  : situacao === 'esta_semana'
+                    ? colors.warning
+                    : colors.textSecondary,
+              fontFamily:
+                situacao === 'esta_semana'
+                  ? typography.fontFamily.semiBold
+                  : typography.fontFamily.regular,
               fontSize: typography.fontSize.caption,
               marginTop: 2,
             },
@@ -197,17 +205,17 @@ const styles = StyleSheet.create({
     minHeight: 64,
   },
   checkbox: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoriaIcone: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

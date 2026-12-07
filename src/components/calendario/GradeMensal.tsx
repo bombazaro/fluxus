@@ -27,7 +27,7 @@ export interface GradeMensalProps {
 }
 
 export function GradeMensal({ semanas, diaSelecionado, onSelecionarDia }: GradeMensalProps) {
-  const { colors, typography, spacing, radii, layout } = useTema();
+  const { colors, typography, spacing, layout } = useTema();
 
   return (
     <View>
@@ -71,27 +71,27 @@ export function GradeMensal({ semanas, diaSelecionado, onSelecionarDia }: GradeM
                   .join(', ')}
                 accessibilityState={{ selected: selecionado }}
                 onPress={() => onSelecionarDia(dia.dia)}
-                style={[
-                  styles.celula,
-                  {
-                    minHeight: layout.minTouchTarget,
-                    margin: 2,
-                    borderRadius: radii.sm,
-                    backgroundColor: selecionado ? colors.primaryLight : 'transparent',
-                    borderWidth: dia.ehHoje ? 2 : 0,
-                    borderColor: colors.primary,
-                  },
-                ]}>
-                <Text
-                  style={{
-                    color: dia.ehHoje ? colors.primary : colors.text,
-                    fontFamily: dia.ehHoje
-                      ? typography.fontFamily.bold
-                      : typography.fontFamily.regular,
-                    fontSize: typography.fontSize.body,
-                  }}>
-                  {dia.dia}
-                </Text>
+                style={[styles.celula, { minHeight: layout.minTouchTarget + 4 }]}>
+                <View
+                  style={[
+                    styles.numero,
+                    {
+                      backgroundColor: selecionado ? colors.casco : 'transparent',
+                      borderColor: dia.ehHoje && !selecionado ? colors.primary : 'transparent',
+                    },
+                  ]}>
+                  <Text
+                    style={{
+                      color: selecionado ? colors.cascoTexto : colors.text,
+                      fontFamily:
+                        dia.ehHoje || selecionado
+                          ? typography.fontFamily.bold
+                          : typography.fontFamily.medium,
+                      fontSize: 14,
+                    }}>
+                    {dia.dia}
+                  </Text>
+                </View>
                 <View style={[styles.pontos, { marginTop: 2 }]}>
                   {dia.marcas.map((marca) => (
                     <View
@@ -119,6 +119,14 @@ const styles = StyleSheet.create({
   },
   celula: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numero: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

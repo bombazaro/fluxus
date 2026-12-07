@@ -46,7 +46,12 @@ export default function TabLayout() {
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.75}
-            style={{ color, fontFamily: typography.fontFamily.medium, fontSize: 12 }}>
+            style={{
+              color,
+              fontFamily: typography.fontFamily.medium,
+              fontSize: lateral ? 15 : 12,
+              marginLeft: lateral ? 10 : 0,
+            }}>
             {children}
           </Text>
         ),
