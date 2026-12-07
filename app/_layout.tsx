@@ -66,7 +66,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <Pressable
         accessibilityRole="button"
         onPress={retry}
-        style={[styles.errorBotao, { backgroundColor: colors.primary }]}>
+        style={[styles.errorBotao, { backgroundColor: colors.acao }]}>
         <Text style={styles.errorBotaoTexto}>Tentar de novo</Text>
       </Pressable>
     </View>

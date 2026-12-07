@@ -12,7 +12,7 @@ export const LARGURA_MAXIMA: Record<TamanhoDaTela, number | null> = {
 };
 
 /** Largura do menu lateral, que só existe em `largo`. */
-export const LARGURA_MENU_LATERAL = 200;
+export const LARGURA_MENU_LATERAL = 240;
 
 /** celular < 600, tablet 600–1023, desktop ≥ 1024. Valor inválido conta como celular. */
 export function tamanhoDaTela(largura: number): TamanhoDaTela {

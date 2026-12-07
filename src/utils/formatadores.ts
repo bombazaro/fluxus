@@ -154,3 +154,13 @@ export function dataBrParaIso(texto: string): string | null {
   const iso = `${partes[3]}-${partes[2]}-${partes[1]}`;
   return ehDataIsoValida(iso) ? iso : null;
 }
+
+/**
+ * Separa o texto de uma moeda formatada em sinal, símbolo e número, para mostrar o "R$" pequeno
+ * ao lado do valor grande. "R$ 1.234,56" vira { sinal: '', simbolo: 'R$', numero: '1.234,56' }.
+ */
+export function separarMoeda(texto: string): { sinal: string; simbolo: string; numero: string } {
+  const m = /^([-−]?)\s*(R\$)\s*([-−]?)(.*)$/.exec(texto.trim());
+  if (!m) return { sinal: '', simbolo: '', numero: texto };
+  return { sinal: m[1] || m[3], simbolo: m[2], numero: m[4] };
+}

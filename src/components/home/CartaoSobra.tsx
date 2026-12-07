@@ -1,10 +1,10 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTema } from '@/src/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { BarraProgresso, Botao, Cartao } from '@/src/components/ui';
+import { FioDeSeguranca } from '@/src/components/ui/FioDeSeguranca';
 import { ResumoMes } from '@/src/domain/resumoDoMes';
-import { formatarMoeda } from '@/src/utils/formatadores';
+import { formatarMoeda, separarMoeda } from '@/src/utils/formatadores';
 
 export interface CartaoSobraProps {
   resumo: ResumoMes;
@@ -12,121 +12,124 @@ export interface CartaoSobraProps {
   onGuardarNaReserva?: () => void;
 }
 
-/** Cartão grande do Início: sobra do mês, quanto tem em mãos e renda comprometida. */
+const COR_NEGATIVO = '#F2A29D';
+
+/** Cartão do Início: a sobra do mês em numeral grande e a renda comprometida no fio de segurança. */
 export function CartaoSobra({ resumo, onGuardarNaReserva }: CartaoSobraProps) {
   const { colors, typography, spacing } = useTema();
 
-  const percentualUsadoFormatado = Math.round(resumo.percentualUsado * 100);
-  const corPercentual =
-    resumo.percentualUsado > 1
-      ? colors.danger
-      : resumo.percentualUsado >= 0.8
-        ? colors.warning
-        : colors.success;
+  const percentual = Math.round(resumo.percentualUsado * 100);
+  const negativo = resumo.sobra < 0;
+  const corValor = negativo ? COR_NEGATIVO : colors.ouro;
+  const { sinal, simbolo, numero } = separarMoeda(formatarMoeda(resumo.sobra));
 
   return (
-    <Cartao style={{ marginBottom: spacing.base }}>
-      <View style={styles.sobraHeader}>
-        <View>
-          <Text
-            style={[
-              styles.sobraLabel,
-              { color: colors.textSecondary, fontFamily: typography.fontFamily.medium },
-            ]}>
-            Sobra estimada do mês
-          </Text>
-          <Text
-            style={[
-              styles.sobraValor,
-              {
-                color: resumo.sobra >= 0 ? colors.success : colors.danger,
-                fontFamily: typography.fontFamily.bold,
-              },
-            ]}>
-            {formatarMoeda(resumo.sobra)}
-          </Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text
-            style={[
-              styles.sobraAtualLabel,
-              { color: colors.textSecondary, fontFamily: typography.fontFamily.regular },
-            ]}>
-            Em mãos agora:
-          </Text>
-          <Text
-            style={[
-              styles.sobraAtualValor,
-              { color: colors.text, fontFamily: typography.fontFamily.semiBold },
-            ]}>
-            {formatarMoeda(resumo.sobraAtual)}
-          </Text>
-        </View>
+    <View
+      style={[
+        styles.casco,
+        { backgroundColor: colors.casco, marginBottom: spacing.base, padding: spacing.xl },
+      ]}>
+      <Text
+        style={{
+          color: colors.cascoApoio,
+          fontFamily: typography.fontFamily.medium,
+          fontSize: 14,
+        }}>
+        Sobra estimada do mês
+      </Text>
+      <View
+        accessible
+        accessibilityLabel={`Sobra estimada do mês: ${formatarMoeda(resumo.sobra)}`}
+        style={styles.valorLinha}>
+        <Text
+          style={[styles.simbolo, { color: corValor, fontFamily: typography.fontFamily.semiBold }]}>
+          {sinal}
+          {simbolo}
+        </Text>
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          style={[styles.numero, { color: corValor, fontFamily: typography.fontFamily.bold }]}>
+          {numero}
+        </Text>
       </View>
 
-      {/* Barra de progresso da renda usada */}
+      <View style={[styles.emMaos, { marginTop: spacing.sm }]}>
+        <Text
+          style={{
+            color: colors.cascoApoio,
+            fontFamily: typography.fontFamily.regular,
+            fontSize: 13,
+          }}>
+          Em mãos agora
+        </Text>
+        <Text
+          style={{
+            color: colors.cascoTexto,
+            fontFamily: typography.fontFamily.semiBold,
+            fontSize: 16,
+          }}>
+          {formatarMoeda(resumo.sobraAtual)}
+        </Text>
+      </View>
+
       <View style={{ marginTop: spacing.base }}>
         <View style={styles.progressoInfo}>
           <Text
-            style={[
-              styles.progressoTexto,
-              { color: colors.textSecondary, fontFamily: typography.fontFamily.regular },
-            ]}>
+            style={{
+              color: colors.cascoApoio,
+              fontFamily: typography.fontFamily.regular,
+              fontSize: 13,
+            }}>
             Renda comprometida
           </Text>
           <Text
-            style={[
-              styles.progressoTexto,
-              { color: corPercentual, fontFamily: typography.fontFamily.bold },
-            ]}>
-            {percentualUsadoFormatado}%
+            style={{
+              color: resumo.percentualUsado > 1 ? COR_NEGATIVO : colors.cascoTexto,
+              fontFamily: typography.fontFamily.bold,
+              fontSize: 13,
+            }}>
+            {percentual}%
           </Text>
         </View>
-        <BarraProgresso progresso={resumo.percentualUsado} altura={10} />
+        <FioDeSeguranca
+          progresso={resumo.percentualUsado}
+          accessibilityLabel={`Renda comprometida: ${percentual}%`}
+        />
       </View>
 
       {onGuardarNaReserva && resumo.sobra > 0 ? (
-        <Botao
-          titulo="Guardar a sobra na reserva"
-          variante="fantasma"
-          tamanho="pequeno"
+        <Pressable
+          accessibilityRole="button"
           onPress={onGuardarNaReserva}
-          iconeEsquerda={
-            <Ionicons name="shield-checkmark-outline" size={16} color={colors.primary} />
-          }
-          style={{ marginTop: spacing.sm, alignSelf: 'flex-start' }}
-        />
+          style={[styles.reserva, { marginTop: spacing.sm }]}>
+          <Ionicons name="shield-checkmark-outline" size={18} color={colors.ouro} />
+          <Text
+            style={{
+              color: colors.cascoTexto,
+              fontFamily: typography.fontFamily.semiBold,
+              fontSize: 14,
+            }}>
+            Guardar a sobra na reserva
+          </Text>
+        </Pressable>
       ) : null}
-    </Cartao>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  sobraHeader: {
+  casco: { borderRadius: 20 },
+  valorLinha: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 2 },
+  simbolo: { fontSize: 18, lineHeight: 24, marginTop: 9 },
+  numero: { fontSize: 44, lineHeight: 54, letterSpacing: -1.3, flexShrink: 1 },
+  emMaos: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  progressoInfo: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
+  reserva: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  sobraLabel: {
-    fontSize: 14,
-  },
-  sobraValor: {
-    fontSize: 28,
-    marginTop: 4,
-  },
-  sobraAtualLabel: {
-    fontSize: 12,
-  },
-  sobraAtualValor: {
-    fontSize: 16,
-    marginTop: 2,
-  },
-  progressoInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  progressoTexto: {
-    fontSize: 13,
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 44,
+    alignSelf: 'flex-start',
   },
 });

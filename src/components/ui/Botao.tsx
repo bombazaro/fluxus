@@ -41,7 +41,7 @@ export function Botao({
 
   const isSmall = tamanho === 'pequeno';
 
-  let backgroundColor = colors.primary;
+  let backgroundColor = colors.acao;
   let textColor = '#FFFFFF';
   let borderColor = 'transparent';
 
@@ -50,7 +50,7 @@ export function Botao({
     textColor = colors.text;
     borderColor = colors.border;
   } else if (variante === 'perigo') {
-    backgroundColor = colors.danger;
+    backgroundColor = colors.perigoBotao;
     textColor = '#FFFFFF';
   } else if (variante === 'fantasma') {
     backgroundColor = 'transparent';

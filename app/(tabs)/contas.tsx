@@ -211,7 +211,7 @@ export default function ContasScreen() {
                     style={[
                       styles.filtroPill,
                       {
-                        backgroundColor: ativa ? colors.primary : colors.surface,
+                        backgroundColor: ativa ? colors.acao : colors.surface,
                         borderColor: ativa ? colors.primary : colors.border,
                         borderRadius: radii.full,
                         paddingHorizontal: spacing.md,

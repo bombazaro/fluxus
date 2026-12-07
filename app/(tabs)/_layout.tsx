@@ -16,19 +16,22 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarActiveTintColor: lateral ? colors.casco : colors.primaryDark,
+        tabBarInactiveTintColor: lateral ? '#D5E4DF' : colors.textSecondary,
+        tabBarActiveBackgroundColor: lateral ? colors.cascoTexto : undefined,
+        tabBarItemStyle: lateral
+          ? { borderRadius: 12, marginHorizontal: 12, marginVertical: 2 }
+          : undefined,
         tabBarPosition: lateral ? 'left' : 'bottom',
         tabBarVariant: lateral ? 'material' : 'uikit',
         tabBarStyle: lateral
           ? {
-              backgroundColor: colors.tabBar,
-              borderRightColor: colors.tabBarBorder,
-              borderRightWidth: 1,
+              backgroundColor: colors.casco,
+              borderRightWidth: 0,
               width: LARGURA_MENU_LATERAL,
               minWidth: LARGURA_MENU_LATERAL,
               maxWidth: LARGURA_MENU_LATERAL,
-              paddingTop: 12,
+              paddingTop: 24,
             }
           : {
               backgroundColor: colors.tabBar,
